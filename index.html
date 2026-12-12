@@ -6,10 +6,12 @@
 <title>授课白板</title>
 <style>
   :root{
-    --line:#ececec;
+    --line:#d0d0d0;
     --text:#1b1b1b;
-    --muted:#8f8f8f;
-    --accent:#2b6cf6;
+    --muted:#666666;
+    --accent:#E2E2E2;
+    --ink:#1b1b1b;
+    --green:#34c759;
     --danger:#e5484d;
     --radius-base: 16px;
     --glass-blur: 2px;
@@ -54,7 +56,7 @@
     position:fixed;z-index:8;pointer-events:none;
     border-radius:50%;
     border:1.5px solid rgba(20,20,20,.55);
-    background:rgba(43,108,246,.06);
+    background:rgba(226,226,226,.6);
     box-shadow:0 0 0 1px rgba(255,255,255,.85) inset;
     transform:translate(-50%,-50%);
     display:none;
@@ -161,13 +163,13 @@
 
   #toolbar{
     position:relative;
-    display:flex;align-items:center;gap:2px;
-    padding:6px 6px 11px 6px;
+    display:flex;align-items:center;gap:4px;
+    padding:4px;
     white-space:nowrap;
   }
   #toolbar.vertical{
     flex-direction:column;
-    padding:6px 11px 6px 6px;
+    padding:4px;
   }
 
   .ico{
@@ -181,19 +183,53 @@
   }
   .ico svg{width:22px;height:22px;}
   .ico:active{transform:scale(.86);}
-  .ico.active{background:rgba(43,108,246,.14);color:var(--accent);}
+  .ico.active{background:var(--accent);color:var(--ink);}
 
-  #grip{color:#c6c6c6;cursor:grab;}
+  #grip{color:#9a9a9a;cursor:grab;}
   #grip svg{width:18px;height:18px;}
-  #dockWrap.dragging #grip{cursor:grabbing;color:#9d9d9d;}
+  #dockWrap.dragging #grip{cursor:grabbing;color:#707070;}
 
-  .vsep{flex:0 0 auto;width:1px;height:20px;background:rgba(0,0,0,.06);margin:0 3px;}
+  .vsep{flex:0 0 auto;width:1px;height:20px;background:rgba(0,0,0,.16);margin:0 3px;}
   #toolbar.vertical .vsep{width:18px;height:1px;margin:3px 0;}
 
-  #toolSlider, #ptBar{
+  :root{--rail:#fff;--thumb:#F0F0F0;}
+  #rail{
+    position:relative;flex:0 0 auto;
+    display:flex;align-items:center;gap:2px;
+    padding:2px;border-radius:999px;
+    background:transparent;
+    will-change:transform;
+  }
+  #toolbar.vertical #rail{flex-direction:column;}
+  #rail .ico{width:100px;height:56px;border-radius:999px;position:relative;z-index:1;}
+  #rail .ico.active{background:transparent;color:var(--ink);}
+
+  #toolbar.vertical #rail .ico{width:60px;height:70px;}
+  #grip{width:34px;border-radius:999px;}
+  #toolSlider{
+    position:absolute;left:0;top:0;z-index:0;
+    width:72px;height:48px;border-radius:999px;
+    touch-action:none;
+    opacity:0;pointer-events:none;
+    transform:translate3d(0,0,0);
+    transition:opacity .12s ease;
+    will-change:transform,opacity;
+  }
+  #toolSlider::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;
+    background:var(--thumb);
+    box-shadow:0 0 0 .5px rgba(0,0,0,.05), 0 1px 4px rgba(0,0,0,.08);
+    transition:scale .26s ease-out, box-shadow .15s ease;
+  }
+  #toolSlider.dragging::before{
+    transition:box-shadow .15s ease;
+    scale:var(--sc,1 1);
+    box-shadow:0 0 0 .5px rgba(0,0,0,.1), 0 6px 16px rgba(0,0,0,.22);
+  }
+  #ptBar{
     position:absolute;left:0;top:0;
     width:22px;height:3px;border-radius:2px;
-    background:var(--accent);
+    background:#8c8c8c;
     opacity:0;
     pointer-events:none;
     will-change:transform,width,height,opacity;
@@ -206,7 +242,7 @@
     width:54px;height:54px;padding:0;border:none;
     border-radius:50%;background:transparent;
     display:flex;align-items:center;justify-content:center;
-    color:var(--accent);cursor:pointer;
+    color:var(--ink);cursor:pointer;
     opacity:0;pointer-events:none;
     transition:opacity .16s ease;
     will-change:opacity;
@@ -234,7 +270,7 @@
     backdrop-filter: url(#lg-popover) blur(var(--glass-blur, 2px)) saturate(1.5);
     padding:calc(11px + var(--radius-base) * .12);
     opacity:0;pointer-events:none;
-    transform:scale(.82) translate(var(--pop-x), var(--pop-y));
+    transform:scale(.4) translate(var(--pop-x), var(--pop-y));
     transition:
       opacity .14s var(--pop-out),
       transform .2s var(--pop-out),
@@ -262,18 +298,31 @@
     transform:scale(1) translate(0,0);
     transition:
       opacity .22s var(--pop-in),
-      transform .4s var(--pop-in),
+      transform .46s cubic-bezier(.34,1.5,.5,1),
       border-radius .3s ease,
       background .18s ease;
   }
 
+  #paneMenu{min-width:208px;}
+  .menu-list{display:flex;flex-direction:column;gap:4px;}
+  .menu-item{
+    display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 16px;
+    border:none;border-radius:999px;background:transparent;color:var(--ink);
+    font-family:inherit;font-size:14px;letter-spacing:.5px;text-align:left;cursor:pointer;
+    transition:background .2s ease, transform .18s var(--soft);
+  }
+  .menu-item svg{width:20px;height:20px;flex:0 0 auto;}
+  .menu-item small{margin-left:auto;font-size:11px;color:#888888;letter-spacing:.3px;}
+  .menu-item:active{transform:scale(.96);background:var(--accent);}
+  @media (hover:hover){.menu-item:hover{background:var(--accent);}}
+
   .pane{display:none;position:relative;z-index:1;}
   .pane.show{
     display:block;
-    animation: paneIn .3s cubic-bezier(.16,.9,.3,1);
+    animation: paneIn .26s cubic-bezier(.2,.8,.2,1);
   }
   @keyframes paneIn{
-    from{ opacity:0; transform: translateY(4px) scale(.985); }
+    from{ opacity:0; transform: translateY(4px) scale(.97); }
     to  { opacity:1; transform: translateY(0)   scale(1); }
   }
 
@@ -300,8 +349,8 @@
   }
   .pt-btn:active{transform:scale(.9);}
   .pt-btn.active{
-    background:rgba(43,108,246,.14);
-    color:var(--accent);
+    background:var(--accent);
+    color:var(--ink);
   }
 
   .swatches{
@@ -312,7 +361,7 @@
     width:21px;height:21px;border-radius:50%;
     border:none;padding:0;cursor:pointer;
     background:var(--c,#1b1b1b);
-    box-shadow:0 0 0 1px rgba(0,0,0,.08);
+    box-shadow:0 0 0 1px rgba(0,0,0,.22);
     transition:transform .18s var(--spring), box-shadow .18s;
   }
   .sw:active{transform:scale(.86);}
@@ -321,11 +370,11 @@
     box-shadow:0 0 0 2px #fff, 0 0 0 3.6px var(--c,#1b1b1b);
   }
   .sw.more{
-    background:#f4f4f4;color:#8f8f8f;
+    background:#e2e2e2;color:#5f5f5f;
     display:flex;align-items:center;justify-content:center;
     font-size:15px;line-height:1;font-weight:700;
   }
-  .sw.more.active{box-shadow:0 0 0 1px rgba(0,0,0,.08);}
+  .sw.more.active{box-shadow:0 0 0 1px rgba(0,0,0,.22);}
 
   .slider-row{
     display:flex;align-items:center;gap:10px;
@@ -334,18 +383,18 @@
   .slider-row:first-child{margin-top:0;}
 
   .pane-title{
-    font-size:12px;color:#9a9a9a;letter-spacing:.5px;
+    font-size:12px;color:#6e6e6e;letter-spacing:.5px;
     margin-bottom:10px;padding-left:2px;
   }
   .pane-title.mt{margin-top:14px;}
 
-  /* 滑块：轨道 + 蓝色填充 + 玻璃滑钮（滑钮中线呼应工具坞的蓝色指示条） */
   input[type=range].sl{
     --pr:0;
     --tw:26px;
     --th:20px;
     --track:8px;
     --fill:var(--accent);
+    --thumb-line:rgba(0,0,0,.45);
     -webkit-appearance:none;appearance:none;
     flex:1 1 auto;min-width:132px;
     height:var(--th);margin:0;padding:0;
@@ -360,8 +409,8 @@
     background:linear-gradient(90deg,
       var(--fill) 0,
       var(--fill) calc(var(--tw) / 2 + (100% - var(--tw)) * var(--pr)),
-      rgba(0,0,0,.085) 0);
-    box-shadow:inset 0 0 0 .5px rgba(0,0,0,.05);
+      #fff 0);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);
   }
   input[type=range].sl::-moz-range-track{
     height:var(--track);
@@ -369,8 +418,8 @@
     background:linear-gradient(90deg,
       var(--fill) 0,
       var(--fill) calc(var(--tw) / 2 + (100% - var(--tw)) * var(--pr)),
-      rgba(0,0,0,.085) 0);
-    box-shadow:inset 0 0 0 .5px rgba(0,0,0,.05);
+      #fff 0);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);
   }
 
   input[type=range].sl::-webkit-slider-thumb{
@@ -378,10 +427,8 @@
     width:var(--tw);height:var(--th);
     margin-top:calc((var(--track) - var(--th)) / 2);
     border-radius:calc(var(--radius-base) * 0.75);
-    border:1px solid rgba(255,255,255,.95);
-    background:
-      linear-gradient(var(--fill),var(--fill)) center / 2px 8px no-repeat,
-      linear-gradient(180deg,#ffffff,#f3f5f8);
+    border:1px solid transparent;
+    background:#f0f0f0;
     box-shadow:0 0 0 .5px rgba(0,0,0,.09), 0 2px 7px rgba(0,0,0,.16), 0 8px 16px -8px rgba(0,0,0,.22);
     cursor:pointer;
     transition:transform .22s var(--soft), box-shadow .22s ease;
@@ -390,32 +437,30 @@
     box-sizing:border-box;
     width:var(--tw);height:var(--th);
     border-radius:calc(var(--radius-base) * 0.75);
-    border:1px solid rgba(255,255,255,.95);
-    background:
-      linear-gradient(var(--fill),var(--fill)) center / 2px 8px no-repeat,
-      linear-gradient(180deg,#ffffff,#f3f5f8);
+    border:1px solid transparent;
+    background:#f0f0f0;
     box-shadow:0 0 0 .5px rgba(0,0,0,.09), 0 2px 7px rgba(0,0,0,.16), 0 8px 16px -8px rgba(0,0,0,.22);
     cursor:pointer;
     transition:transform .22s var(--soft), box-shadow .22s ease;
   }
   input[type=range].sl:active::-webkit-slider-thumb{
     transform:scale(1.07);
-    box-shadow:0 0 0 .5px rgba(0,0,0,.09), 0 0 0 5px rgba(43,108,246,.14), 0 4px 12px rgba(0,0,0,.2);
+    box-shadow:0 0 0 .5px rgba(0,0,0,.09), 0 0 0 5px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.2);
   }
   input[type=range].sl:active::-moz-range-thumb{
     transform:scale(1.07);
-    box-shadow:0 0 0 .5px rgba(0,0,0,.09), 0 0 0 5px rgba(43,108,246,.14), 0 4px 12px rgba(0,0,0,.2);
+    box-shadow:0 0 0 .5px rgba(0,0,0,.09), 0 0 0 5px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.2);
   }
 
-  #clearSlider.danger{--fill:var(--danger);}
+  #clearSlider.danger{--fill:var(--danger);--thumb-line:var(--danger);}
   #paneEraser{min-width:210px;}
 
   #penPreviewBox{
     flex:0 0 auto;width:34px;height:34px;
     display:flex;align-items:center;justify-content:center;
     border-radius:calc(var(--radius-base) * 0.625);
-    background:rgba(0,0,0,.035);
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);
+    background:rgba(0,0,0,.09);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);
     transition: border-radius .3s ease;
   }
   #penPreview{
@@ -426,16 +471,16 @@
 
   .val{
     flex:0 0 auto;min-width:46px;text-align:center;
-    font-size:12px;line-height:1;color:var(--accent);
+    font-size:12px;line-height:1;color:var(--ink);
     padding:6px 7px;
     border-radius:calc(var(--radius-base) * 0.5);
-    background:rgba(43,108,246,.1);
+    background:var(--accent);
     font-variant-numeric:tabular-nums;
     transition:border-radius .3s ease;
   }
 
   .pane-note{
-    margin-top:10px;font-size:11px;color:#bcbcbc;
+    margin-top:10px;font-size:11px;color:#8a8a8a;
     letter-spacing:.3px;text-align:center;
   }
 
@@ -445,8 +490,8 @@
     height:38px;
     border:none;
     border-radius:calc(var(--radius-base) * 0.75);
-    background:rgba(43,108,246,.14);
-    color:var(--accent);
+    background:var(--accent);
+    color:var(--ink);
     font-size:13px;
     font-family:inherit;
     letter-spacing:.5px;
@@ -454,7 +499,7 @@
     transition:background .2s ease, color .2s ease, transform .18s var(--soft), border-radius .3s ease;
   }
   .camera-btn svg{width:17px;height:17px;flex:0 0 auto;}
-  .camera-btn:active{transform:scale(.92);background:rgba(43,108,246,.22);}
+  .camera-btn:active{transform:scale(.92);background:#cfcfcf;}
 
   .switch-row{
     display:flex;align-items:center;justify-content:space-between;gap:14px;
@@ -463,39 +508,28 @@
   .switch-row .pane-title{margin:0;padding:0;}
   .switch-row.first{margin-top:0;}
 
-  /* 胶囊开关：玻璃滑钮 + 蓝色轨道，按下时滑钮拉长 */
   .cap-switch{
     position:relative;flex:0 0 auto;
-    width:52px;height:30px;padding:0;border:none;border-radius:999px;
-    background:rgba(0,0,0,.11);
+    width:62px;height:30px;padding:0;border:none;border-radius:999px;
+    background:#fff;
     cursor:pointer;
-    box-shadow:inset 0 0 0 .5px rgba(0,0,0,.05);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.24);
     transition:background .26s ease, transform .18s var(--soft);
   }
   .cap-switch i{
     position:absolute;left:3px;top:3px;
-    width:24px;height:24px;border-radius:999px;
-    border:1px solid rgba(255,255,255,.95);
-    background:linear-gradient(180deg,#ffffff,#f3f5f8);
+    width:32px;height:24px;border-radius:999px;
+    border:1px solid transparent;
+    background:#f0f0f0;
     box-shadow:0 0 0 .5px rgba(0,0,0,.09), 0 2px 6px rgba(0,0,0,.2);
-    transition:transform .32s var(--spring), width .2s var(--soft);
+    transition:transform .26s var(--soft), width .2s var(--soft);
   }
-  .cap-switch i::after{
-    content:"";position:absolute;left:50%;top:50%;
-    width:2px;height:8px;margin:-4px 0 0 -1px;border-radius:2px;
-    background:rgba(0,0,0,.18);
-    transition:background .26s ease;
-  }
-  .cap-switch.on{background:var(--accent);}
-  .cap-switch.on i{transform:translateX(22px);}
-  .cap-switch.on i::after{background:var(--accent);}
+  .cap-switch.on{background:var(--green);}
+  .cap-switch.on i{transform:translateX(24px);}
   .cap-switch:active{transform:scale(.94);}
-  .cap-switch:active i{width:29px;}
-  .cap-switch.on:active i{transform:translateX(17px);}
+  .cap-switch:active i{width:38px;}
+  .cap-switch.on:active i{transform:translateX(18px);}
   .cap-switch:disabled{opacity:.4;cursor:default;}
-
-  .rot-row{display:flex;gap:8px;}
-  #paneRot{min-width:230px;}
 
   #colorPicker{
     position:fixed;left:-9999px;top:-9999px;
@@ -527,14 +561,14 @@
   }
   .empty-sub{font-size:14px;color:var(--muted);margin-bottom:30px;letter-spacing:.5px;}
   .empty-btn{
-    border:none;background:rgba(43,108,246,.14);color:var(--accent);
+    border:none;background:var(--accent);color:var(--ink);
     font-family:inherit;font-size:15px;letter-spacing:1px;
     padding:13px 34px;
     border-radius:calc(var(--radius-base) * 0.75);
     cursor:pointer;
     transition:background .2s ease, color .2s ease, transform .18s var(--soft), border-radius .3s ease;
   }
-  .empty-btn:active{transform:scale(.94);background:rgba(43,108,246,.22);}
+  .empty-btn:active{transform:scale(.94);background:#cfcfcf;}
 
   #dropzone{
     position:fixed;inset:0;z-index:100;
@@ -547,7 +581,7 @@
   #dropzone.active{opacity:1;}
   .drop-inner{
     padding:46px 62px;
-    border:2px dashed #cfd8ea;
+    border:2px dashed #b5b5b5;
     border-radius:calc(var(--radius-base) * 1.375);
     background:rgba(255,255,255,.6);text-align:center;
   }
@@ -562,7 +596,7 @@
   #loading.show{display:flex;}
   .spinner{
     width:28px;height:28px;border-radius:50%;
-    border:2.5px solid #e6e6e6;border-top-color:var(--accent);
+    border:2.5px solid #cfcfcf;border-top-color:var(--ink);
     animation:spin .8s linear infinite;
   }
   @keyframes spin{to{transform:rotate(360deg);}}
@@ -580,10 +614,10 @@
   .palm-ring{
     position:fixed;left:0;top:0;z-index:9;pointer-events:none;
     display:flex;align-items:center;justify-content:center;
-    border:1.5px solid rgba(43,108,246,.5);
-    background:rgba(43,108,246,.08);
-    box-shadow:0 0 0 1px rgba(255,255,255,.7) inset, 0 8px 28px rgba(43,108,246,.14);
-    color:rgba(43,108,246,.55);
+    border:1.5px solid rgba(0,0,0,.26);
+    background:rgba(226,226,226,.75);
+    box-shadow:0 0 0 1px rgba(255,255,255,.7) inset, 0 8px 28px rgba(0,0,0,.1);
+    color:rgba(0,0,0,.4);
     opacity:0;
     animation:palmIn .18s ease forwards;
     will-change:transform,opacity;
@@ -614,6 +648,8 @@
             </svg>
           </button>
           <span class="vsep"></span>
+          <div id="rail">
+          <div id="toolSlider"></div>
           <button id="btnPen" class="ico" title="笔">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -629,28 +665,10 @@
               <path d="M5.5 21.2h13.6"/>
             </svg>
           </button>
-          <button id="btnOpen" class="ico" title="打开文件（PDF / 图片）">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/>
-              <path d="M14 3v5h5"/>
-            </svg>
+          <button id="btnMenu" class="ico" title="打开文件 · 旋转 · 设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>
           </button>
-          <button id="btnRot" class="ico" title="旋转">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
-              <path d="M21 3v5h-5"/>
-            </svg>
-          </button>
-          <button id="btnSet" class="ico" title="设置">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3.1"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
-            </svg>
-          </button>
-          <div id="toolSlider"></div>
+          </div>
         </div>
       </div>
       <button id="fab" aria-label="展开工具栏">
@@ -673,7 +691,7 @@
       </div>
       <div class="swatches" id="swatches"></div>
       <div class="slider-row">
-        <svg width="16" height="16" viewBox="0 0 20 20" style="color:#cfcfcf;flex:0 0 auto">
+        <svg width="16" height="16" viewBox="0 0 20 20" style="color:#9a9a9a;flex:0 0 auto">
           <circle cx="10" cy="10" r="2.2" fill="currentColor"/>
         </svg>
         <input type="range" class="sl" id="penSize" min="0" max="1000" step="1" value="692">
@@ -689,23 +707,24 @@
       <div class="pane-note">滑至最右端松手即可清屏</div>
     </div>
 
-    <div class="pane" id="paneRot">
-      <div class="pane-title">旋转页面</div>
-      <div class="rot-row">
-        <button id="rotL" class="camera-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          左转 90°
-        </button>
-        <button id="rotR" class="camera-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-          右转 90°
-        </button>
+    <div class="pane" id="paneMenu">
+      <div class="menu-list">
+        <button id="btnOpen" class="menu-item" title="打开文件（PDF / 图片）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/>
+              <path d="M14 3v5h5"/>
+            </svg>打开文件</button>
+        <button id="btnRot" class="menu-item" title="轻点右转 90°，长按左转"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>旋转页面<small>长按左转</small></button>
+        <button id="btnSet" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.1"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>设置</button>
       </div>
-      <div class="switch-row">
-        <span class="pane-title">应用到全部页面</span>
-        <button id="rotAllSw" class="cap-switch" role="switch" aria-checked="false"><i></i></button>
-      </div>
-      <div class="pane-note">关闭时只旋转当前页</div>
     </div>
 
     <div class="pane" id="paneSet">
@@ -714,17 +733,12 @@
         <input type="range" class="sl" id="dockScaleSlider" min="80" max="145" value="100">
         <span class="val" id="dockScaleVal">100%</span>
       </div>
-      <div class="pane-title mt">圆角弧度</div>
-      <div class="slider-row">
-        <input type="range" class="sl" id="radiusSlider" min="0" max="250" value="100">
-        <span class="val" id="radiusVal">100%</span>
-      </div>
-      <div class="pane-title mt">毛玻璃透明度</div>
+      <div class="pane-title mt">不透明度</div>
       <div class="slider-row">
         <input type="range" class="sl" id="glassAlphaSlider" min="50" max="100" value="86">
         <span class="val" id="glassAlphaVal">86%</span>
       </div>
-      <div class="pane-title mt">虚化程度</div>
+      <div class="pane-title mt">虚化度</div>
       <div class="slider-row">
         <input type="range" class="sl" id="glassBlurSlider" min="0" max="20" value="2">
         <span class="val" id="glassBlurVal">2px</span>
@@ -749,6 +763,10 @@
       </div>
       <div class="pane-note">触点大于该尺寸，或三指同时按下</div>
       <div class="switch-row">
+        <span class="pane-title">旋转是否应用到全部页面</span>
+        <button id="rotAllSw" class="cap-switch" role="switch" aria-checked="false"><i></i></button>
+      </div>
+      <div class="switch-row">
         <span class="pane-title">全屏显示</span>
         <button id="fsBtn" class="cap-switch" role="switch" aria-checked="false"><i></i></button>
       </div>
@@ -767,7 +785,7 @@
   <div id="empty">
     <div class="empty-card">
       <div class="empty-title">授课白板</div>
-      <div class="empty-sub">打开或拖入 PDF / 图片文件开始授课</div>
+      <div class="empty-sub">打开或拖入文件以开始</div>
       <button class="empty-btn" id="emptyOpen">打开文件</button>
     </div>
   </div>
@@ -789,13 +807,12 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
-  </script>
+</script>
 
   <script>
   (function () {
     'use strict';
 
-    /* ======================= 元素 ======================= */
     var viewer    = document.getElementById('viewer');
     var content   = document.getElementById('content');
     var ink       = document.getElementById('ink');
@@ -808,6 +825,9 @@
     var glassSheen= document.getElementById('glassSheen');
     var sheenBar  = document.getElementById('sheenBar');
     var toolbar   = document.getElementById('toolbar');
+    var rail      = document.getElementById('rail');
+    var btnMenu   = document.getElementById('btnMenu');
+    var paneMenu  = document.getElementById('paneMenu');
     var toolSlider= document.getElementById('toolSlider');
     var fab       = document.getElementById('fab');
     var grip      = document.getElementById('grip');
@@ -827,8 +847,6 @@
     var clearSlider = document.getElementById('clearSlider');
     var dockScaleSlider = document.getElementById('dockScaleSlider');
     var dockScaleVal = document.getElementById('dockScaleVal');
-    var radiusSlider = document.getElementById('radiusSlider');
-    var radiusVal = document.getElementById('radiusVal');
     var glassAlphaSlider = document.getElementById('glassAlphaSlider');
     var glassAlphaVal = document.getElementById('glassAlphaVal');
     var glassBlurSlider = document.getElementById('glassBlurSlider');
@@ -843,9 +861,6 @@
     var fsBtn = document.getElementById('fsBtn');
     var penBar = document.getElementById('ptBar');
     var btnRot = document.getElementById('btnRot');
-    var paneRot = document.getElementById('paneRot');
-    var rotL = document.getElementById('rotL');
-    var rotR = document.getElementById('rotR');
     var rotAllSw = document.getElementById('rotAllSw');
     var palmBtn = document.getElementById('palmBtn');
     var palmSizeSlider = document.getElementById('palmSizeSlider');
@@ -858,7 +873,6 @@
     var hintEl    = document.getElementById('hint');
     var dropzone  = document.getElementById('dropzone');
 
-    /* ======================= 状态 ======================= */
     var S = {
       pdf: null,
       pages: [],
@@ -877,7 +891,7 @@
       rotateAll: false,
 
       dockScale: 1,
-      radiusScale: 1,
+      radiusScale: 2.5,
       glassAlpha: 0.86,
       glassBlur: 2,
       refractHeight: 12,
@@ -890,9 +904,8 @@
       currentPage: 0
     };
 
-    /* 笔粗细：0~1000 的指数刻度，细端分辨率更高 */
     var PEN_MIN = 0.35, PEN_MAX = 14;
-    function penSizeFromT(t) { return PEN_MIN * Math.pow(PEN_MAX / PEN_MIN, t / 1000); }
+    function penSizeFromT(t) { return PEN_MIN * Math.pow(PEN_MAX / PEN_MIN, t /1000); }
 
     var palette = ['#1b1b1b', '#e5484d', '#2563eb', '#16a34a', '#f59e0b', '#7c3aed'];
 
@@ -905,9 +918,6 @@
     var rafPending = false;
     var rerenderTimer = null;
 
-    /* ============================================================
-       液态玻璃折射滤镜
-       ============================================================ */
     var lgDefsSvg = null;
     function ensureLgDefs() {
       if (lgDefsSvg) return lgDefsSvg;
@@ -1029,9 +1039,6 @@
       });
     }
 
-    /* ============================================================
-       Cookie 持久化
-       ============================================================ */
     var COOKIE_KEY = 'whiteboard_settings_v1';
     var PAGE_COOKIE_KEY = 'whiteboard_pages_v1';
 
@@ -1056,7 +1063,6 @@
       var data = {
         v: 4,
         dockScale: S.dockScale,
-        radiusScale: S.radiusScale,
         glassAlpha: S.glassAlpha,
         glassBlur: S.glassBlur,
         refractHeight: S.refractHeight,
@@ -1117,9 +1123,6 @@
         if (typeof d.dockScale === 'number' && d.dockScale >= 0.5 && d.dockScale <= 2) {
           S.dockScale = d.dockScale;
         }
-        if (typeof d.radiusScale === 'number' && d.radiusScale >= 0 && d.radiusScale <= 3) {
-          S.radiusScale = d.radiusScale;
-        }
         if (typeof d.glassAlpha === 'number' && d.glassAlpha >= 0.3 && d.glassAlpha <= 1) {
           S.glassAlpha = d.glassAlpha;
         }
@@ -1145,7 +1148,7 @@
         if (typeof d.penT === 'number' && d.penT >= 0 && d.penT <= 1000) {
           S.penT = d.penT;
         } else if (typeof d.penSliderVal === 'number' && d.penSliderVal >= 1 && d.penSliderVal <= 100) {
-          /* 旧版本的粗细刻度 → 换算成新刻度，保持原有粗细 */
+
           var oldSize = 1.5 + (d.penSliderVal / 100) * 12;
           S.penT = clamp(Math.round(1000 * Math.log(oldSize / PEN_MIN) / Math.log(PEN_MAX / PEN_MIN)), 0, 1000);
         }
@@ -1175,7 +1178,6 @@
       } catch (e) {}
     }
 
-    /* ======================= 工具函数 ======================= */
     function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
     var hintTimer = null;
@@ -1190,7 +1192,6 @@
       clearTimeout(hintTimer);
     }
 
-    /* ======================= 坐标转换 ======================= */
     function screenToPage(sx, sy) {
       var z = S.zoom, tx = S.tx, ty = S.ty;
       var cx = (sx - tx) / z;
@@ -1205,7 +1206,6 @@
       return null;
     }
 
-    /* ======================= 渲染调度 ======================= */
     function requestRender() {
       if (rafPending) return;
       rafPending = true;
@@ -1232,9 +1232,6 @@
       else S.ty = Math.min(0, Math.max(vh - ch, S.ty));
     }
 
-    /* ============================================================
-       墨迹绘制
-       ============================================================ */
     var inkCache    = document.createElement('canvas');
     var inkCacheCtx = inkCache.getContext('2d');
     var inkCacheDirty = true;
@@ -1314,7 +1311,7 @@
         for (var k = 0; k < list.length; k++) {
           var sk = list[k];
           var bb = strokeBBox(sk);
-          var mg = sk.size * 2.2 + 2;
+          var mg = sk.size * 2.2 + 2 / z;
           if (bb.x1 + mg < vx0 || bb.x0 - mg > vx1 || bb.y1 + mg < vy0 || bb.y0 - mg > vy1) continue;
           drawStroke(ctx, sk, z, tx, top);
         }
@@ -1504,7 +1501,6 @@
       ctx.globalAlpha = 1;
     }
 
-    /* ======================= PDF / 图片 页面渲染 ======================= */
     function updatePageVisibility() {
       if (!S.pages.length) return;
       var vh = window.innerHeight;
@@ -1566,7 +1562,6 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, cw, ch);
 
-      /* 按页面旋转角度把图片画进画布（rot：0~3 个 90°，顺时针） */
       var rot = p.rot || 0;
       try {
         ctx.save();
@@ -1584,7 +1579,6 @@
       var rotation = ((((p.pdfPage.rotate || 0) + (p.rot || 0) * 90) % 360) + 360) % 360;
       var v1 = p.pdfPage.getViewport({ scale: 1, rotation: rotation });
 
-      /* 以目标显示宽度为准计算分辨率（不同尺寸的页面混排也一样清晰） */
       var tw = S.baseW * S.zoom * dpr;
       if (tw > 2600) tw = 2600;
       var scale = tw / v1.width;
@@ -1623,7 +1617,6 @@
       }, 260);
     }
 
-    /* ======================= 打开文件（PDF / 图片，可多选） ======================= */
     function setLoading(on) { loadingEl.classList.toggle('show', !!on); }
 
     function isPdfFile(f) {
@@ -1790,7 +1783,6 @@
       requestRender();
     }
 
-    /* ======================= 页数追踪 ======================= */
     function updateCurrentPage() {
       if (!S.pages.length) return;
       var vh = window.innerHeight;
@@ -1823,7 +1815,6 @@
       savePageIndex();
     }
 
-    /* ======================= 拍照页 ======================= */
     function createImagePage(img) {
       if (!S.baseW || S.baseW <= 0) {
         var vw = window.innerWidth;
@@ -1879,7 +1870,6 @@
       setTimeout(function () { goToPage(newIdx); }, 80);
     }
 
-    /* ======================= 书写 / 擦除 ======================= */
     var lastErasePt = null;
     var drawPid = -1;
     var MIN_PX_DIST2 = 2.25;
@@ -1890,7 +1880,7 @@
       var stroke = {
         page: hit.page,
         color: S.penColor,
-        size: S.penSize / (S.fitZoom || 1),
+        size: S.penSize / S.zoom,
         type: S.penType,
         t0: performance.now(),
         pid: drawPid,
@@ -1916,7 +1906,6 @@
       var d = Math.sqrt(dx * dx + dy * dy);
       if (d < 1.2) return;
 
-      /* 自适应低通：慢速时强平滑（抹掉手抖/触点噪声），快速时几乎跟手 */
       var a = d / (d + 3.5);
       if (d * a < 0.7) return;
       pts.push({ x: last.x + (hit.x - last.x) * a, y: last.y + (hit.y - last.y) * a });
@@ -1925,7 +1914,7 @@
 
     function endStroke() {
       if (activeStroke) {
-        /* 收笔：补上最后一段，消除平滑带来的滞后 */
+
         var raw = activeStroke.raw, pts = activeStroke.pts;
         if (raw && pts.length > 1) {
           var l = pts[pts.length - 1];
@@ -1942,9 +1931,6 @@
       }
     }
 
-    /* 把笔画按"是否在擦除区域内"精确切开：
-       沿线段采样找出进出点，再二分求出边界，在边界处插入新端点，
-       切口恰好落在擦除区域边缘，而不是最近的采样点。 */
     function splitStroke(pts, inside, step) {
       var segs = [], cur = null, hit = false;
       var prev = pts[0], state = inside(prev.x, prev.y);
@@ -1967,12 +1953,12 @@
               var mid = (lo + hi) * 0.5;
               if (inside(prev.x + dx * mid, prev.y + dy * mid) === s0) lo = mid; else hi = mid;
             }
-            var tb = s0 ? hi : lo;   /* 取区域外侧的那个点 */
+            var tb = s0 ? hi : lo;
             var B = { x: prev.x + dx * tb, y: prev.y + dy * tb };
-            if (!s0) {               /* 外 → 内 */
+            if (!s0) {
               if (cur) { cur.push(B); segs.push(cur); }
               cur = null;
-            } else {                 /* 内 → 外 */
+            } else {
               cur = [B];
             }
             hit = true;
@@ -1994,8 +1980,6 @@
       return { hit: hit, pieces: pieces };
     }
 
-    /* 橡皮：圆形区域沿上一个位置到当前位置扫过（胶囊形），快速划动也不漏擦；
-       判定半径 = 橡皮半径 + 笔画半宽，圈内的墨迹被完整擦掉 */
     function eraseAt(sx, sy) {
       var prevPt = lastErasePt;
       if (prevPt) {
@@ -2061,7 +2045,6 @@
       drawInk();
     }
 
-    /* ======================= 手势 ======================= */
     var pointers = new Map();
     var gesture = null;
     var panVel = { x: 0, y: 0 };
@@ -2083,12 +2066,12 @@
       if (e.pointerType === 'pen') penIds.add(e.pointerId);
 
       if (e.pointerType === 'touch' && palmActive()) {
-        /* 大面积触点：整只手掌 → 擦除。手写笔正在书写时，搭在屏幕上的手掌会被忽略 */
+
         if (isBigTouch(e)) {
           if (!penIds.size) addPalm(e);
           return;
         }
-        /* 整只手的手指陆续落下：并入已有的手掌区域 */
+
         if (!penIds.size && tryJoinHand(e)) return;
       }
 
@@ -2171,7 +2154,6 @@
       p.x = e.clientX;
       p.y = e.clientY;
 
-      /* 触点刚落下、面积随后变大（手掌压实）：转为手掌擦除 */
       if (p.touch && !penIds.size && performance.now() - p.t0 < 400 &&
           palmActive() && isBigTouch(e)) {
         promoteToPalm(e, p);
@@ -2237,7 +2219,6 @@
       }
     }
 
-    /* 惯性滑动：按真实帧间隔衰减，60/120/144Hz 下手感一致 */
     function startMomentum() {
       var vx = panVel.x, vy = panVel.y;
       var last = performance.now();
@@ -2263,13 +2244,7 @@
       momentumRaf = requestAnimationFrame(step);
     }
 
-    /* ============================================================
-       手掌擦除（类希沃白板）
-       · 触点宽/高超过阈值：按触点范围（椭圆）擦除
-       · 三指同时按下：按手指外接范围（圆角矩形）擦除
-       · 拖动过程中沿路径连续擦除，快速划过也不留空隙
-       ============================================================ */
-    var palms = new Map();        /* pointerId -> { kind:'blob'|'hand', x, y, w, h, el } */
+    var palms = new Map();
     var penIds = new Set();
     var palmPending = [];
     var palmRaf = null;
@@ -2318,7 +2293,6 @@
                rad: Math.min(36, (x1 - x0) / 2, (y1 - y0) / 2) };
     }
 
-    /* 在相邻两帧的形状之间插值，保证快速拖动时不漏擦 */
     function sweepShapes(a, b, out) {
       if (!b) return;
       if (!a || a.t !== b.t) { out.push(b); return; }
@@ -2366,7 +2340,6 @@
       return x >= r.x0 - margin && x <= r.x1 + margin && y >= r.y0 - margin && y <= r.y1 + margin;
     }
 
-    /* 手掌区域刚形成后落下的手指（第 4、5 指、掌根）并入同一只手 */
     function tryJoinHand(e) {
       if (!handPrev || e.pointerType !== 'touch') return false;
       var now = performance.now();
@@ -2382,7 +2355,6 @@
       return true;
     }
 
-    /* 三指在极短时间内、近距离同时按下：整只手 */
     function tryHandGroup() {
       if (!palmActive()) return;
       var now = performance.now();
@@ -2415,7 +2387,6 @@
       schedulePalmFlush();
     }
 
-    /* 删除手掌落下瞬间误写出的小笔画 */
     function dropMarksFor(ids) {
       var now = performance.now(), keep = [], dropped = false;
       for (var i = 0; i < S.strokes.length; i++) {
@@ -2576,7 +2547,6 @@
       }
     }
 
-    /* ---- 手掌提示圈 ---- */
     function makeRing() {
       var el = document.createElement('div');
       el.className = 'palm-ring';
@@ -2622,7 +2592,6 @@
     }, { passive: false });
     viewer.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-    /* ======================= 橡皮半径指示 ======================= */
     function updateRing(x, y, show) {
       if (!show || S.tool !== 'eraser') { ring.style.display = 'none'; return; }
       var d = S.eraserSize;
@@ -2649,7 +2618,6 @@
       if (e.pointerType === 'touch') ring.style.display = 'none';
     });
 
-    /* ======================= 调色板 ======================= */
     function renderPalette() {
       swatchRow.innerHTML = '';
       palette.forEach(function (c) {
@@ -2698,7 +2666,6 @@
       penPrev.style.background = S.penColor;
     }
 
-    /* ======================= 笔类型 ======================= */
     function updatePenTypeUI() {
       var btns = penTypes.querySelectorAll('.pt-btn');
       for (var i = 0; i < btns.length; i++) {
@@ -2721,8 +2688,6 @@
       }
     });
 
-    /* ======================= 笔/橡皮切换滑块 ======================= */
-    /* 指示条（工具坞 / 笔类型共用）：位移 + 轻微挤压回弹 */
     function slideBar(bar, sx, sy, instant, intro) {
       if (bar._anim) { try { bar._anim.cancel(); } catch (e) {} bar._anim = null; }
 
@@ -2768,36 +2733,187 @@
       } catch (e) {}
     }
 
-    function moveToolSlider(tool, instant) {
-      if (!tool) {
-        if (toolSlider._anim) { try { toolSlider._anim.cancel(); } catch (e) {} toolSlider._anim = null; }
-        toolSlider.style.opacity = '0';
+    function makeBezier(x1, y1, x2, y2) {
+      return function (x) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        var lo = 0, hi = 1, t = x;
+        for (var i = 0; i < 24; i++) {
+          t = (lo + hi) / 2;
+          var cx = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
+          if (cx < x) lo = t; else hi = t;
+        }
+        return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+      };
+    }
+    var thumbEase = makeBezier(.4, 0, .8, .7);
+
+    function slideThumb(sx, sy, w, h, instant, atWall) {
+      var bar = toolSlider;
+      var px0 = parseFloat(bar.dataset.x), py0 = parseFloat(bar.dataset.y);
+      if (!instant && px0 === sx && py0 === sy) { bar.style.width = w + 'px'; bar.style.height = h + 'px'; bar.style.opacity = '1'; return; }
+      if (bar._anim) { try { bar._anim.cancel(); } catch (e) {} bar._anim = null; }
+      var px = parseFloat(bar.dataset.x), py = parseFloat(bar.dataset.y);
+      var hasPrev = !isNaN(px) && !isNaN(py);
+      bar.dataset.x = sx; bar.dataset.y = sy;
+      bar.style.width = w + 'px';
+      bar.style.height = h + 'px';
+      var endT = 'translate3d(' + sx + 'px,' + sy + 'px,0)';
+      bar.style.transform = endT;
+      bar.style.opacity = '1';
+      if (instant) return;
+      if (!hasPrev) {
+        try {
+          bar._anim = bar.animate([
+            { transform: endT + ' scale(.6)', opacity: 0, easing: 'cubic-bezier(.3,.9,.4,1)' },
+            { transform: endT + ' scale(1)', opacity: 1 }
+          ], { duration: 180 });
+        } catch (e) {}
         return;
       }
+      if (px === sx && py === sy) return;
 
-      var btn = (tool === 'pen') ? btnPen : (tool === 'eraser' ? btnEraser : null);
-      if (!btn) return;
-
-      var isV = toolbar.classList.contains('vertical');
-      var bw = btn.offsetWidth, bh = btn.offsetHeight;
-      var bx = btn.offsetLeft, by = btn.offsetTop;
-
-      var sw, sh, sx, sy;
-      if (isV) {
-        sw = 3; sh = 22;
-        sx = bx + bw + 4;
-        sy = by + (bh - sh) / 2;
-      } else {
-        sw = 22; sh = 3;
-        sx = bx + (bw - sw) / 2;
-        sy = by + bh + 4;
+      var axisX = Math.abs(sx - px) >= Math.abs(sy - py);
+      var dir = axisX ? (sx > px ? 1 : -1) : (sy > py ? 1 : -1);
+      var len = axisX ? w : h;
+      var k = atWall ? 0.5 : 0.3;
+      var dist = axisX ? Math.abs(sx - px) : Math.abs(sy - py);
+      var A = Math.max(.1, Math.min(.3, dist / len * .22));
+      function fr(t, sa, sb, pin, off, ease) {
+        var x = px + (sx - px) * t, y = py + (sy - py) * t;
+        var sh = dir * (1 - sa) * len / 2 * pin;
+        if (axisX) x += sh; else y += sh;
+        var f = { transform: 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + (axisX ? sa + ',' + sb : sb + ',' + sa) + ')', offset: off };
+        if (ease) f.easing = ease;
+        return f;
       }
+      var frames = [];
+      var N = 10;
+      for (var i = 0; i <= N; i++) {
+        var u = i / N;
+        var g = Math.sin(Math.PI * u);
+        var sa = 1 + A * g;
+        var sb = 1 - A * .6 * g;
+        frames.push(fr(thumbEase(u), sa, sb, 0, .38 * u, i === N ? 'cubic-bezier(.3,0,.5,1)' : null));
+      }
+      frames.push(fr(1, 1 - .16 * k, 1, 1, .64, 'cubic-bezier(.3,0,.4,1)'));
+      frames.push(fr(1, 1, 1, 0, 1));
+      try {
+        bar._anim = bar.animate(frames, { duration: 460 });
+      } catch (e) {}
 
-      toolSlider.style.width = sw + 'px';
-      toolSlider.style.height = sh + 'px';
-
-      slideBar(toolSlider, sx, sy, instant, true);
     }
+
+    function menuHeld() {
+      return popover.classList.contains('show') &&
+             (paneMenu.classList.contains('show') || paneSet.classList.contains('show'));
+    }
+
+    function moveToolSlider(tool, instant) {
+      var t = menuHeld() ? 'menu' : tool;
+      if (!t) {
+        if (toolSlider._anim) { try { toolSlider._anim.cancel(); } catch (e) {} toolSlider._anim = null; }
+        toolSlider.style.opacity = '0';
+        delete toolSlider.dataset.x;
+        delete toolSlider.dataset.y;
+        return;
+      }
+      var btn = (t === 'pen') ? btnPen : (t === 'eraser' ? btnEraser : btnMenu);
+      var list = rail.querySelectorAll('.ico');
+      var atWall = (btn === list[0] || btn === list[list.length - 1]);
+      slideThumb(btn.offsetLeft, btn.offsetTop, btn.offsetWidth, btn.offsetHeight, instant, atWall);
+    }
+
+    var tDrag = null, tDragSuppress = false;
+    function nearestStop(pos, p) {
+      var bi = 0;
+      for (var i = 1; i < pos.length; i++) if (Math.abs(pos[i] - p) < Math.abs(pos[bi] - p)) bi = i;
+      return bi;
+    }
+    rail.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!e.target.closest) return;
+      var cur = menuHeld() ? btnMenu : (S.tool === 'pen' ? btnPen : (S.tool === 'eraser' ? btnEraser : null));
+      if (!cur || e.target.closest('.ico') !== cur) return;
+      var stops = [btnPen, btnEraser, btnMenu];
+      var isV = toolbar.classList.contains('vertical');
+      var pos = stops.map(function (b) { return isV ? b.offsetTop : b.offsetLeft; });
+      var ci = stops.indexOf(cur);
+      tDrag = {
+        id: e.pointerId, sx: e.clientX, sy: e.clientY, isV: isV, pos: pos,
+        lo: Math.min.apply(null, pos), hi: Math.max.apply(null, pos),
+        start: pos[ci], cross: isV ? cur.offsetLeft : cur.offsetTop,
+        moved: false, p: pos[ci], near: ci
+      };
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!tDrag || e.pointerId !== tDrag.id) return;
+      var sc = S.dockScale || 1;
+      var raw = tDrag.isV ? e.clientY - tDrag.sy : e.clientX - tDrag.sx;
+      var now = performance.now();
+      if (!tDrag.moved) {
+        if (Math.abs(raw) < 5) return;
+        tDrag.moved = true;
+        if (toolSlider._anim) { try { toolSlider._anim.cancel(); } catch (er) {} toolSlider._anim = null; }
+        toolSlider.classList.add('dragging');
+        try { rail.setPointerCapture(e.pointerId); } catch (er) {}
+      }
+      var u = tDrag.start + raw / sc;
+      var p = clamp(u, tDrag.lo, tDrag.hi);
+      tDrag.p = p;
+      var over = u - p;
+      var a = 1, b = 1, shift = 0;
+      if (over) {
+
+        var len = tDrag.isV ? toolSlider.offsetHeight : toolSlider.offsetWidth;
+        var c = Math.min(.32, Math.abs(over) / 90);
+        a = 1 - c; b = 1;
+        shift = (over > 0 ? 1 : -1) * (1 - a) * len / 2;
+      }
+      var q = p + shift;
+      var x = tDrag.isV ? tDrag.cross : q, y = tDrag.isV ? q : tDrag.cross;
+      toolSlider.dataset.x = x; toolSlider.dataset.y = y;
+      toolSlider.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      toolSlider.style.setProperty('--sc', tDrag.isV ? (b + ' ' + a) : (a + ' ' + b));
+      var ni = nearestStop(tDrag.pos, p);
+      if (ni !== tDrag.near) {
+        tDrag.near = ni;
+        if (navigator.vibrate) { try { navigator.vibrate(6); } catch (er) {} }
+        btnPen.classList.toggle('active', ni === 0);
+        btnEraser.classList.toggle('active', ni === 1);
+      }
+    });
+    function endThumbDrag(e) {
+      if (!tDrag || e.pointerId !== tDrag.id) return;
+      var d = tDrag; tDrag = null;
+      toolSlider.classList.remove('dragging');
+      toolSlider.style.removeProperty('--sc');
+      if (!d.moved) return;
+      tDragSuppress = true;
+      setTimeout(function () { tDragSuppress = false; }, 60);
+      var idx = nearestStop(d.pos, d.p);
+      var held = menuHeld();
+      if (idx === 2) {
+        if (!held) showPane('menu');
+      } else {
+        var target = (idx === 0) ? 'pen' : 'eraser';
+        var changed = (target !== S.tool);
+        if (changed || held) {
+          var wasOpen = isPopoverOpen();
+          S.tool = target;
+          if (target === 'pen') { renderPalette(); updatePenTypeUI(); }
+          if (wasOpen) showPane(target === 'pen' ? 'pen' : 'eraser');
+          scheduleSave();
+          if (changed) eggTap(target);
+        }
+      }
+      updateToolUI();
+    }
+    window.addEventListener('pointerup', endThumbDrag);
+    window.addEventListener('pointercancel', endThumbDrag);
+    rail.addEventListener('click', function (e) {
+      if (tDragSuppress) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
 
     function movePenBar(instant) {
       var btn = penTypes.querySelector('.pt-btn.active');
@@ -2807,7 +2923,6 @@
       slideBar(penBar, sx, sy, instant, false);
     }
 
-    /* ======================= 工具状态 ======================= */
     function updateToolUI() {
       btnPen.classList.toggle('active', S.tool === 'pen');
       btnEraser.classList.toggle('active', S.tool === 'eraser');
@@ -2823,7 +2938,6 @@
       updatePenPreview();
     }
 
-    /* ======================= 圆角 / 玻璃 ======================= */
     function applyRadius() {
       var base = 16 * S.radiusScale;
       document.documentElement.style.setProperty('--radius-base', base.toFixed(2) + 'px');
@@ -2843,7 +2957,6 @@
       updatePopoverRefraction();
     }
 
-    /* ======================= 二级面板 ======================= */
     function isPopoverOpen() { return popover.classList.contains('show'); }
 
     var positionedPane = null;
@@ -2854,9 +2967,7 @@
       popover.style.visibility = 'hidden';
 
       var pane = popover.querySelector('.pane.show');
-      /* 测量时临时清空 max-height 会把滚动容器瞬间展开，scrollTop 被钳到 0。
-         同一面板已展开时（如拖动折射滑块）记下滚动位置并在定位完成后还原；
-         新开面板或切换面板仍照旧从顶部显示。 */
+
       var paneScrollTop = (wasOpen && pane && pane === positionedPane) ? pane.scrollTop : 0;
       if (pane) pane.style.maxHeight = '';
 
@@ -2880,7 +2991,6 @@
         else { above = false; avail = spaceBelow; }
       }
 
-      /* 放不下时限制面板高度，内部可上下滑动 */
       if (pane && ph > avail) {
         var cs = getComputedStyle(popover);
         var chrome = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + 2;
@@ -2912,6 +3022,15 @@
 
       popover.style.left = x + 'px';
       popover.style.top = y + 'px';
+      var anchor = btnMenu;
+      if (pane === panePen) anchor = btnPen;
+      else if (pane === paneEraser) anchor = btnEraser;
+      var ar = anchor.getBoundingClientRect();
+      if (ar.width && ar.height) {
+        ox = (ar.left + ar.width / 2 - x) + 'px';
+        oy = (ar.top + ar.height / 2 - y) + 'px';
+        px = 0; py = 0;
+      }
       popover.style.transformOrigin = ox + ' ' + oy;
       popover.style.setProperty('--pop-x', px + 'px');
       popover.style.setProperty('--pop-y', py + 'px');
@@ -2926,15 +3045,50 @@
 
     function hidePopover() {
       popover.classList.remove('show');
+      moveToolSlider(S.tool, false);
+    }
+
+    var popAnim = null;
+    function popoverRect() {
+      var cs = getComputedStyle(popover);
+      return { l: parseFloat(cs.left) || 0, t: parseFloat(cs.top) || 0,
+               w: parseFloat(cs.width) || popover.offsetWidth, h: parseFloat(cs.height) || popover.offsetHeight };
     }
 
     function showPane(name) {
+      var wasOpen = isPopoverOpen();
+      var target = name === 'pen' ? panePen : (name === 'eraser' ? paneEraser : (name === 'set' ? paneSet : paneMenu));
+      var o = null;
+      if (wasOpen) {
+        o = popoverRect();
+        if (popAnim) { try { popAnim.cancel(); } catch (e) {} popAnim = null; }
+        if (popover.querySelector('.pane.show') === target) {
+          positionPopover();
+          moveToolSlider(S.tool, false);
+          return;
+        }
+      }
       panePen.classList.toggle('show', name === 'pen');
       paneEraser.classList.toggle('show', name === 'eraser');
       paneSet.classList.toggle('show', name === 'set');
-      paneRot.classList.toggle('show', name === 'rot');
+      paneMenu.classList.toggle('show', name === 'menu');
       if (name === 'set') updateFsBtnUI();
       positionPopover();
+      moveToolSlider(S.tool, false);
+      if (o) {
+        var n = { l: parseFloat(popover.style.left) || 0, t: parseFloat(popover.style.top) || 0,
+                  w: popover.offsetWidth, h: popover.offsetHeight };
+        if (Math.abs(n.l - o.l) > .5 || Math.abs(n.t - o.t) > .5 || Math.abs(n.w - o.w) > .5 || Math.abs(n.h - o.h) > .5) {
+          try {
+            var anim = popover.animate([
+              { left: o.l + 'px', top: o.t + 'px', width: o.w + 'px', height: o.h + 'px' },
+              { left: n.l + 'px', top: n.t + 'px', width: n.w + 'px', height: n.h + 'px' }
+            ], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+            popAnim = anim;
+            anim.onfinish = anim.oncancel = function () { if (popAnim === anim) popAnim = null; };
+          } catch (e) {}
+        }
+      }
     }
 
     function isToolPaneOpen(paneEl) {
@@ -2973,14 +3127,25 @@
       }
     });
 
+    var rotLP = null, rotLongDone = false;
+    btnRot.addEventListener('pointerdown', function () {
+      rotLongDone = false;
+      clearTimeout(rotLP);
+      rotLP = setTimeout(function () { rotLongDone = true; rotatePages(-1); }, 480);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      btnRot.addEventListener(ev, function () { clearTimeout(rotLP); });
+    });
     btnRot.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (isPopoverOpen() && paneRot.classList.contains('show')) {
-        hidePopover();
-        return;
-      }
-      updateRotUI();
-      showPane('rot');
+      if (rotLongDone) { rotLongDone = false; return; }
+      rotatePages(1);
+    });
+
+    btnMenu.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (isPopoverOpen() && paneMenu.classList.contains('show')) { hidePopover(); return; }
+      showPane('menu');
     });
 
     btnSet.addEventListener('click', function (e) {
@@ -2992,18 +3157,15 @@
       showPane('set');
     });
 
-    /* ======================= 彩蛋：旋转 ⇄ 设置 快速来回点击 =======================
-       在「旋转」与「设置」两个按钮之间交替快速点击，
-       次数为随机值（6~14 次，即大于 5 且小于 15），达到后全屏打开同目录 egg.html */
     var egg = { last: null, time: 0, count: 0, target: 0, el: null, fs: false };
-    var EGG_GAP = 800;               /* 相邻两次点击的最长间隔（毫秒） */
+    var EGG_GAP = 800;
 
     function eggRandTarget() { return 6 + Math.floor(Math.random() * 9); }
 
     function eggTap(which) {
       var now = Date.now();
       if (egg.last === null || which === egg.last || now - egg.time > EGG_GAP) {
-        egg.count = 1;                /* 重新开始计数，并重新抽取随机次数 */
+        egg.count = 1;
         egg.target = eggRandTarget();
       } else {
         egg.count++;
@@ -3053,15 +3215,14 @@
       if (!egg.el) return;
       var el = egg.el;
       egg.el = null;
-      if (el.parentNode) el.parentNode.removeChild(el);   /* 移除 iframe，停止其中的声音/动画 */
+      if (el.parentNode) el.parentNode.removeChild(el);
       if (exitFs && egg.fs) exitFullscreen();
       egg.fs = false;
     }
 
-    btnRot.addEventListener('click', function () { eggTap('rot'); });
-    btnSet.addEventListener('click', function () { eggTap('set'); });
+    btnPen.addEventListener('click', function () { eggTap('pen'); });
+    btnEraser.addEventListener('click', function () { eggTap('eraser'); });
 
-    /* 退出全屏（如按 Esc）、按 Esc、或 egg.html 发来 'close-egg' 消息时，关闭彩蛋层 */
     ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange']
       .forEach(function (ev) {
         document.addEventListener(ev, function () {
@@ -3090,7 +3251,6 @@
       scheduleSave();
     });
 
-    /* 滑块填充：把当前进度写入 --pr，供轨道渐变和滑钮定位使用 */
     function syncRange(el) {
       var min = parseFloat(el.min); if (isNaN(min)) min = 0;
       var max = parseFloat(el.max); if (isNaN(max)) max = 100;
@@ -3145,11 +3305,6 @@
       });
     });
 
-    /* ============================================================
-       旋转页面（PDF 页 / 图片页）
-       · 页面内容、笔迹一起旋转，笔迹按页面缩放比例同步缩放
-       · 默认只旋转当前页，可切换为全部页面
-       ============================================================ */
     function setSwitch(el, on) {
       el.classList.toggle('on', !!on);
       el.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -3157,7 +3312,6 @@
 
     function updateRotUI() { setSwitch(rotAllSw, S.rotateAll); }
 
-    /* 指定旋转次数下，页面的 高/宽 比 */
     function pageAspect(p, rot) {
       if (p.type === 'image') {
         var w = p.image.naturalWidth, h = p.image.naturalHeight;
@@ -3196,18 +3350,17 @@
         p.canvas.height = 0;
       });
 
-      /* 笔迹坐标一起旋转：顺时针 (x,y)→((H−y)k, xk)，逆时针 (x,y)→(yk, (W−x)k) */
       for (var j = 0; j < S.strokes.length; j++) {
         var st = S.strokes[j];
         var inf = info[st.page];
         if (!inf) continue;
         var k = inf.k, H = inf.oldH, pts = st.pts;
+        st.size *= k;
         for (var q = 0; q < pts.length; q++) {
           var x = pts[q].x, y = pts[q].y;
           if (dir > 0) { pts[q].x = (H - y) * k; pts[q].y = x * k; }
           else         { pts[q].x = y * k;       pts[q].y = (W - x) * k; }
         }
-        st.size *= k;
         st.bb = null;
         if (st.raw) st.raw = null;
       }
@@ -3216,7 +3369,6 @@
       invalidateInkCache();
       goToPage(cur);
 
-      /* 旋转入场：页面与笔迹一起柔和转入 */
       var ease = 'cubic-bezier(.16,1,.3,1)';
       targets.forEach(function (idx) {
         try {
@@ -3229,8 +3381,6 @@
       try { ink.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }); } catch (e) {}
     }
 
-    rotL.addEventListener('click', function (e) { e.stopPropagation(); rotatePages(-1); });
-    rotR.addEventListener('click', function (e) { e.stopPropagation(); rotatePages(1); });
     rotAllSw.addEventListener('click', function (e) {
       e.stopPropagation();
       S.rotateAll = !S.rotateAll;
@@ -3238,7 +3388,6 @@
       scheduleSave();
     });
 
-    /* 手掌擦除设置 */
     function updatePalmUI() {
       setSwitch(palmBtn, S.palmErase);
       palmSizeSlider.disabled = !S.palmErase;
@@ -3288,17 +3437,6 @@
       scheduleSave();
     });
 
-    radiusSlider.addEventListener('input', function () {
-      var v = parseInt(radiusSlider.value, 10);
-      if (isNaN(v)) v = 100;
-      radiusVal.textContent = v + '%';
-      S.radiusScale = v / 100;
-      applyRadius();
-      applyGlass();
-      if (isPopoverOpen()) positionPopover();
-      scheduleSave();
-    });
-
     glassAlphaSlider.addEventListener('input', function () {
       var v = parseInt(glassAlphaSlider.value, 10);
       if (isNaN(v)) v = 86;
@@ -3339,7 +3477,6 @@
       scheduleSave();
     });
 
-    /* ======================= 拍照 ======================= */
     cameraBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       cameraInput.click();
@@ -3363,7 +3500,6 @@
       cameraInput.value = '';
     });
 
-    /* ======================= 工具坞：尺寸 ======================= */
     function curW() { return collapsed ? 54 * S.dockScale : dockW; }
     function curH() { return collapsed ? 54 * S.dockScale : dockH; }
 
@@ -3410,9 +3546,6 @@
       dockY = clamp(dockY, 8, Math.max(8, vh - h - 8));
     }
 
-    /* ============================================================
-       流体玻璃撞壁
-       ============================================================ */
     var fluidAnim = null;
     var sheenAnim = null;
     var popAnim = null;
@@ -3432,16 +3565,14 @@
       delay = delay || 0;
       cancelFluid();
 
-      /* 圆角基准不能超过半边长，否则浏览器会整体缩放圆角、产生跳变 */
       var baseR = Math.min(baseRadius(), curW() / 2, curH() / 2);
       var horizontal = (side === 'left' || side === 'right');
       var originX = '50%', originY = '50%';
       if (horizontal) originX = (side === 'left') ? '0%' : '100%';
       else originY = '100%';
 
-      /* 阻尼振荡：幅度约为原来的一半 */
-      var AX = 0.028 * strength;   /* 垂直于墙面方向的压缩 */
-      var AY = 0.018 * strength;   /* 沿墙面方向的外鼓 */
+      var AX = 0.028 * strength;
+      var AY = 0.018 * strength;
       var NEAR = -0.12, FAR = 0.07;
       var OFF = [0, 0.18, 0.40, 0.60, 0.80, 1];
       var AMP = [0, 1, -0.34, 0.15, -0.06, 0];
@@ -3552,7 +3683,6 @@
       } catch (e) {}
     }
 
-    /* ======================= 工具坞：吸附 ======================= */
     function nearestSide() {
       var w = curW(), h = curH();
       var vw = window.innerWidth, vh = window.innerHeight;
@@ -3611,7 +3741,6 @@
       scheduleSave();
     }
 
-    /* ======================= 工具坞：折叠 ======================= */
     function setCollapsed(target, animate) {
       if (collapsed === target) return;
 
@@ -3675,7 +3804,6 @@
       scheduleSave();
     }
 
-    /* ======================= 工具坞：拖动 ======================= */
     var dragState = null;
 
     function beginDockDrag(e, isFab, isGrip) {
@@ -3758,7 +3886,6 @@
       if (dragState) endDockDrag(e);
     });
 
-    /* ======================= 初始化 ======================= */
     function initDock() {
       var wasCollapsed = collapsed;
       collapsed = false;
@@ -3798,9 +3925,6 @@
       dockScaleSlider.value = Math.round(S.dockScale * 100);
       dockScaleVal.textContent = Math.round(S.dockScale * 100) + '%';
 
-      radiusSlider.value = Math.round(S.radiusScale * 100);
-      radiusVal.textContent = Math.round(S.radiusScale * 100) + '%';
-
       glassAlphaSlider.value = Math.round(S.glassAlpha * 100);
       glassAlphaVal.textContent = Math.round(S.glassAlpha * 100) + '%';
 
@@ -3820,7 +3944,6 @@
       syncAllRanges();
     }
 
-    /* ======================= 全屏 ======================= */
     function isFullscreen() {
       return !!(document.fullscreenElement ||
                 document.webkitFullscreenElement ||
@@ -3866,7 +3989,7 @@
       e.stopPropagation();
       if (isFullscreen()) exitFullscreen();
       else tryFullscreen();
-      /* fullscreenchange 事件会再次同步按钮，这里先乐观更新 */
+
       setTimeout(updateFsBtnUI, 60);
     });
 
@@ -3890,7 +4013,6 @@
       if (list.length) openFiles(list);
     });
 
-    /* 拖拽文件 */
     var dragDepth = 0;
 
     window.addEventListener('dragenter', function (e) {
@@ -3925,7 +4047,6 @@
       openFiles(list);
     });
 
-    /* 窗口变化 */
     window.addEventListener('resize', function () {
       measureDock();
       clampDockPos();
@@ -3959,7 +4080,6 @@
       }).observe(popover);
     }
 
-    /* ======================= 启动 ======================= */
     loadSettings();
 
     renderPalette();
@@ -3975,6 +4095,6 @@
     });
 
   })();
-  </script>
+</script>
 </body>
 </html>
